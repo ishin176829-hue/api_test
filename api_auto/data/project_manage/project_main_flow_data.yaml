@@ -1,0 +1,110 @@
+# 项目主流程接口测试数据。
+# 数据来自飞书知识库测试用例文档内嵌表格。
+# 当前项目管理模块暂未提供修改项目接口，P0 闭环按“创建 -> 查询 -> fixture 删除清理”实现。
+cases:
+  # 用例：登录后创建剧本模式项目，再查询项目详情确认创建成功。
+  - case_id: feishu_sheet_row_2
+    sheet_row: 2
+    module: 首页
+    page_url: https://112.27.96.227:8182/homepage
+    level: P0
+    title: 点击剧本模式下的创作项目，填写弹窗必填项后，创建项目成功
+    flow_type: drama_project
+    precondition: 测试账号已登录，拥有项目创建权限
+    create_api: /gw/storyboard/project/createDramaProject
+    check_api: /gw/storyboard/project/getProjectInfo
+    steps:
+      - 调用创建剧本项目接口
+      - 调用查询项目详情接口，传入上一步返回的项目 ID
+    expected_result: 创建接口返回项目 ID、项目名称与入参一致，详情接口查询信息与创建入参匹配，项目为初始创建状态
+    project:
+      base_name: 自动化测试项目
+      # 为了避免真实环境里项目名称重复，自动化执行时会追加时间戳。
+      unique_suffix: true
+      # 剧本模式项目类型，前端枚举 filmScriptProject = 2。
+      mode_type: 2
+      # 项目画幅比例。
+      proportion: "9:16"
+      # 项目清晰度。
+      resolution: 720p
+      # 音视频生成配置，前端默认值为 1。
+      video_audio_config: 1
+    expected:
+      status_code: 200
+      code: "0"
+      project_fields:
+        proportion: "9:16"
+        resolution: 720p
+        modeType: 2
+        progress: 0
+
+  # 用例：登录后创建自由模式项目，再查询项目详情确认创建成功。
+  - case_id: feishu_sheet_row_3
+    sheet_row: 3
+    module: 首页
+    page_url: https://112.27.96.227:8182/homepage
+    level: P0
+    title: 点击自由模式下的创作项目，填写弹窗必填项后创建项目成功
+    flow_type: free_project
+    precondition: 测试账号已登录，拥有项目创建权限
+    create_api: /gw/storyboard/project/createFreeProject
+    check_api: /gw/storyboard/project/getProjectInfo
+    steps:
+      - 调用创建自由模式项目接口
+      - 调用查询项目详情接口，传入上一步返回的项目 ID
+    expected_result: 创建接口返回项目 ID、项目名称与入参一致，详情接口查询信息与创建入参匹配，项目为初始创建状态
+    project:
+      base_name: 自由模式示例项目
+      unique_suffix: true
+      proportion: "9:16"
+    expected:
+      status_code: 200
+      code: "0"
+      project_fields:
+        proportion: "9:16"
+        modeType: 3
+        progress: 42
+
+  # 用例：自由模式项目中新增角色，再查询角色列表确认创建成功。
+  - case_id: feishu_sheet_row_4
+    sheet_row: 4
+    module: 项目库
+    page_url: https://112.27.96.227:8182/projects
+    level: P0
+    title: 自由模式项目新增角色，新增成功
+    flow_type: free_project_role
+    precondition: 已存在自由模式项目：“自动化自由项目A”
+    create_api: /gw/storyboard/api/createProjectLibraryWithImages
+    check_api: /gw/storyboard/api/projectLibraryList
+    steps:
+      - 创建自由模式项目作为角色创建前置数据
+      - 调用创建角色接口
+      - 调用项目角色库列表接口校验角色信息
+    expected_result: 创建角色成功，角色创建信息正确
+    project:
+      base_name: 自动化自由项目A
+      unique_suffix: true
+      proportion: "9:16"
+    role:
+      name: 小美
+      type: 1
+      gender: female
+      age_group: 青少年8-18岁
+      voice_id: 2226
+      description: 人物性格非常的好
+      image:
+        name: 形象1
+        prompt: "<p>生成一个长头发18岁左右的青春女高中生</p>"
+        description: 正面形象
+        use_model: 29ce90ec-b0f2-4f17-82eb-24e9182fb621
+        art_style_id: 3
+        proportion: "9:16"
+    expected:
+      status_code: 200
+      code: "0"
+      role_fields:
+        name: 小美
+        gender: female
+        ageGroup: 青少年8-18岁
+        voiceId: 2226
+        description: 人物性格非常的好

@@ -1,0 +1,23 @@
+# pytest 是 Python 自动化测试框架。
+pytest>=8.0.0
+
+# requests 用于发送 HTTP 请求。
+requests>=2.31.0
+
+# PyYAML 用于读取 YAML 配置和测试数据。
+PyYAML>=6.0.1
+
+# python-dotenv 用于读取 config/.env 中的账号、密码、密钥。
+python-dotenv>=1.0.0
+
+# allure-pytest 用于生成 Allure 原始测试报告数据。
+allure-pytest>=2.13.2
+
+# pytest-rerunfailures 用于失败用例重跑。
+pytest-rerunfailures>=14.0
+
+# pytest-xdist 用于并发执行用例。
+pytest-xdist>=3.6.0
+
+# pytest-html 用于生成单文件 HTML 测试报告。
+pytest-html>=4.1.1

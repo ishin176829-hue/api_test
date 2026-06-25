@@ -1,0 +1,81 @@
+# 当前默认运行环境。
+# test 表示使用飞书文档中维护的真实测试环境。
+env: test
+
+# 不同环境的连接配置。
+# 以后接真实测试环境时，通常只需要改 test.base_url。
+environments:
+  # mock 环境用于演示和本地调试。
+  mock:
+    base_url: mock://local
+    timeout: 10
+    verify_ssl: false
+  # test 环境用于公司测试环境。
+  test:
+    # 来源：飞书知识库文档“主流程”。
+    # 注意：该测试环境使用 IP + HTTPS，证书可能不是公网可信证书，所以 verify_ssl 关闭。
+    base_url: https://112.27.96.227:8182
+    timeout: 30
+    verify_ssl: false
+  # prod 环境通常不建议直接跑自动化写操作，这里只是保留配置示例。
+  prod:
+    base_url: https://api.example.com
+    timeout: 10
+    verify_ssl: true
+
+# 测试账号配置。
+# ${API_USERNAME} 这种写法表示从 config/.env 或系统环境变量中读取。
+accounts:
+  default:
+    # mock 环境仍然使用 username/password，便于本地演示。
+    username: ${API_USERNAME}
+    password: ${API_PASSWORD}
+    # test 环境使用手机号 + 固定验证码登录。
+    mobile: ${API_MOBILE}
+    verify_code: ${API_VERIFY_CODE}
+
+# 鉴权配置。
+# 剧梦测试环境把 token 放到 authorization 请求头中，且不加 Bearer 前缀。
+auth:
+  token_header: authorization
+  token_prefix: ""
+
+# 业务接口路径。
+# 业务接口层会从这里读取路径，再交给 HttpClient 拼接完整 URL。
+api_path:
+  # mock 环境演示接口。
+  login: /api/login
+  logout: /api/logout
+  current_user: /api/users/me
+  # 真实登录接口：测试环境支持直接用手机号 + 999999 登录。
+  get_verify_code: /gw/user/api/getVerifyCode
+  sms_login: /gw/user/api/login
+  # 真实业务主流程接口：创建剧本模式项目，并查询项目详情做校验。
+  model_list: /gw/storyboard/endpoint/list
+  create_drama_project: /gw/storyboard/project/createDramaProject
+  create_free_project: /gw/storyboard/project/createFreeProject
+  get_project_info: /gw/storyboard/project/getProjectInfo
+  delete_project: /gw/storyboard/project/deleteProject
+  create_project_library_with_images: /gw/storyboard/api/createProjectLibraryWithImages
+  project_library_list: /gw/storyboard/api/projectLibraryList
+
+# 响应契约：剧梦网关统一使用 code/msg/result 信封，解析逻辑见 src/common/response_mapper.py。
+
+# 测试数据清理配置。
+# fail_on_error=true 表示清理失败会让用例在 teardown 阶段报错，避免脏数据被静默留下。
+cleanup:
+  enabled: true
+  fail_on_error: true
+
+# 登录配置。
+# use_verify_token=false 表示不调用 getVerifyCode，直接用固定验证码登录。
+login:
+  use_verify_token: false
+  retry_on_verify_code_limit: true
+  verify_code_retry_seconds: 65
+
+# 日志配置。
+# 日志文件会生成到 logs/ 目录下。
+logging:
+  level: INFO
+  file_name: api_auto_{date}.log

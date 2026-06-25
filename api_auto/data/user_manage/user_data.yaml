@@ -1,0 +1,69 @@
+# 用户接口测试数据。
+get_current_user:
+  title: 获取当前用户成功
+  expected:
+    status_code: 200
+    code: "0"
+    user_id: 10001
+
+update_cases:
+  # 正向场景：合法参数修改成功。
+  - case_id: update_current_user_success
+    title: 修改当前用户资料成功
+    scene: 正向场景
+    payload:
+      nickname: Auto Tester
+      phone: "18800000000"
+    expected:
+      status_code: 200
+      code: "0"
+      fields:
+        result.item.nickname: Auto Tester
+        result.item.phone: "18800000000"
+
+  # 参数校验：必填昵称为空。
+  - case_id: update_current_user_nickname_empty
+    title: 修改用户昵称为空时返回参数错误
+    scene: 参数校验
+    payload:
+      nickname: ""
+      phone: "18800000000"
+    expected:
+      status_code: 400
+      code: "1003"
+
+  # 参数校验：手机号格式错误。
+  - case_id: update_current_user_phone_type_error
+    title: 修改用户手机号格式错误时返回参数错误
+    scene: 参数校验
+    payload:
+      nickname: Auto Tester
+      phone: abc
+    expected:
+      status_code: 400
+      code: "1004"
+
+  # 边界场景：昵称长度等于最大限制。
+  - case_id: update_current_user_nickname_boundary
+    title: 修改用户昵称为最大长度时成功
+    scene: 边界场景
+    payload:
+      nickname: abcdefghijabcdefghij
+      phone: "18800000001"
+    expected:
+      status_code: 200
+      code: "0"
+      fields:
+        result.item.nickname: abcdefghijabcdefghij
+        result.item.phone: "18800000001"
+
+invalid_auth_cases:
+  # 业务异常：无效 token 访问用户接口。
+  - case_id: get_current_user_invalid_token
+    title: 无效 token 获取当前用户时返回未授权
+    scene: 业务异常
+    headers:
+      authorization: invalid-token
+    expected:
+      status_code: 401
+      code: "401"

@@ -1,0 +1,86 @@
+# 登录接口测试数据。
+# cases 是一个列表，列表中的每一项就是一条测试数据。
+cases:
+  # 正向场景：登录成功后必须返回 token。
+  - case_id: login_success
+    title: 登录成功返回 token
+    scene: 正向场景
+    envs: [mock, test]
+    login_method: default_success
+    mobile: ${API_MOBILE}
+    verify_code: ${API_VERIFY_CODE}
+    expected:
+      status_code: 200
+      code: "0"
+      message: success
+      token_required: true
+
+  # 参数校验：必填账号为空。
+  - case_id: login_username_empty
+    title: 登录账号为空时返回参数错误
+    scene: 参数校验
+    envs: [mock]
+    login_method: password
+    username: ""
+    password: ${API_PASSWORD}
+    expected:
+      status_code: 400
+      code: "1001"
+      message: username and password are required
+      token_required: false
+
+  # 参数校验：账号类型错误。
+  - case_id: login_username_type_error
+    title: 登录账号类型错误时返回参数错误
+    scene: 参数校验
+    envs: [mock]
+    login_method: password
+    username: 123456
+    password: ${API_PASSWORD}
+    expected:
+      status_code: 400
+      code: "1003"
+      message: invalid username format
+      token_required: false
+
+  # 参数校验：账号包含非法字符。
+  - case_id: login_username_illegal_char
+    title: 登录账号包含非法字符时返回参数错误
+    scene: 参数校验
+    envs: [mock]
+    login_method: password
+    username: demo@user
+    password: ${API_PASSWORD}
+    expected:
+      status_code: 400
+      code: "1004"
+      message: username contains illegal characters
+      token_required: false
+
+  # 业务异常：账号密码不匹配。
+  - case_id: login_invalid_password
+    title: 登录密码错误时返回鉴权失败
+    scene: 业务异常
+    envs: [mock]
+    login_method: password
+    username: ${API_USERNAME}
+    password: wrong_password
+    expected:
+      status_code: 401
+      code: "1002"
+      message: invalid username or password
+      token_required: false
+
+  # 边界场景：账号长度超过最大限制。
+  - case_id: login_username_too_long
+    title: 登录账号超长时返回参数错误
+    scene: 边界场景
+    envs: [mock]
+    login_method: password
+    username: user_name_length_over_32_chars_demo
+    password: ${API_PASSWORD}
+    expected:
+      status_code: 400
+      code: "1003"
+      message: invalid username format
+      token_required: false

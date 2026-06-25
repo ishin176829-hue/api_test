@@ -1,0 +1,27 @@
+# Python 运行时自动生成的缓存文件，不需要提交。
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# 虚拟环境目录体积大，而且每台机器都可以重新创建，不需要提交。
+.venv/
+venv/
+
+# .env 里可能有账号密码密钥，必须忽略。
+config/.env
+
+# 日志和报告都是运行后自动生成的产物，不需要提交。
+logs/*.log
+reports/allure-raw/*
+reports/html/*
+
+# 保留空目录占位文件，方便新拉代码时目录存在。
+!logs/.gitkeep
+!reports/allure-raw/.gitkeep
+!reports/html/.gitkeep
+.venv/
+__pycache__/
+*.pyc
+reports/
